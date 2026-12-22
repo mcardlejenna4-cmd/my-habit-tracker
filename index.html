@@ -4,10 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daily Habits</title>
+  <!-- Choose light or dark before the page appears, so it doesn't flash. -->
+  <script>
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem("daily-habits-theme"); } catch (error) {}
+    const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
+    <div class="top-bar">
+      <span class="site-name">Daily Habits</span>
+      <!-- app.js sets this button's icon and label -->
+      <button id="theme-toggle" type="button"></button>
+    </div>
+
     <header>
       <div>
         <h1 id="day-title">Today</h1>
@@ -22,10 +35,10 @@
 
     <p id="message" role="alert" hidden></p>
 
-    <!-- app.js fills this list with one row per habit -->
+    <!-- app.js fills this list with one card per habit -->
     <ul id="habits"></ul>
 
-    <section>
+    <section class="panel">
       <h2>Last 7 days</h2>
       <!-- app.js fills this table -->
       <div class="table-wrap"><table id="week"></table></div>
