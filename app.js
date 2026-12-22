@@ -2,6 +2,7 @@
 // 1. YOUR HABITS: edit this list to change goals or add new habits.
 //    id:   a unique nickname used when saving. Don't change it later,
 //          or the site won't find that habit's earlier entries.
+//    short: a one-word name for buttons and charts.
 //    goal: the amount that counts as "done" for the day.
 //    step: how much the quick-add button adds.
 //    color: a color name from the top of style.css.
@@ -9,11 +10,11 @@
 //    A habit with a goal of 1 and no unit is a simple done / not done.
 // ---------------------------------------------------------------
 const HABITS = [
-  { id: "workout", name: "Workout", goal: 1, color: "coral", icon: "dumbbell" },
-  { id: "steps", name: "Walk 10,000 steps", goal: 10000, unit: "steps", step: 1000, color: "green", icon: "footprints" },
-  { id: "reading", name: "Read 10 pages", goal: 10, unit: "pages", step: 5, color: "violet", icon: "book" },
-  { id: "coding", name: "Code for 30 minutes", goal: 30, unit: "min", step: 10, color: "amber", icon: "code" },
-  { id: "water", name: "Drink 2 L of water", goal: 2, unit: "L", step: 0.25, color: "blue", icon: "droplet" },
+  { id: "workout", name: "Workout", short: "Workout", goal: 1, color: "coral", icon: "dumbbell" },
+  { id: "steps", name: "Walk 10,000 steps", short: "Steps", goal: 10000, unit: "steps", step: 1000, color: "green", icon: "footprints" },
+  { id: "reading", name: "Read 10 pages", short: "Reading", goal: 10, unit: "pages", step: 5, color: "violet", icon: "book" },
+  { id: "coding", name: "Code for 30 minutes", short: "Coding", goal: 30, unit: "min", step: 10, color: "amber", icon: "code" },
+  { id: "water", name: "Drink 2 L of water", short: "Water", goal: 2, unit: "L", step: 0.25, color: "blue", icon: "droplet" },
 ];
 
 // Icons are small SVG drawings on a 24 x 24 grid. They take the color of
@@ -65,6 +66,11 @@ function setAmount(day, habit, amount) {
 
 function isDone(day, habit) {
   return getAmount(day, habit) >= habit.goal;
+}
+
+// Was the target reached? Without a habit, this asks about all of them.
+function isComplete(day, habit) {
+  return habit ? isDone(day, habit) : HABITS.every((each) => isDone(day, each));
 }
 
 // How complete a day is, from 0 (nothing) to 1 (every target reached).
@@ -126,9 +132,9 @@ function formatDay(key, options) {
 // Count completed days in a row. An unfinished today doesn't break a
 // streak, because there's still time to finish it.
 function getStreak(habit) {
-  let day = isDone(today(), habit) ? today() : addDays(today(), -1);
+  let day = isComplete(today(), habit) ? today() : addDays(today(), -1);
   let streak = 0;
-  while (isDone(day, habit)) {
+  while (isComplete(day, habit)) {
     streak += 1;
     day = addDays(day, -1);
   }
@@ -169,14 +175,25 @@ function showMessage(text) {
 }
 
 // ---------------------------------------------------------------
-// 5. CHOOSING A DAY
+// 5. CHOOSING A VIEW AND A DAY
 // ---------------------------------------------------------------
+let currentView = "today"; // "today" or "insights"
 let selectedDay = today();
 let lastKnownToday = today();
 
 // Redraw the page. This runs after every change.
 function render() {
-  renderToday();
+  if (currentView === "today") renderToday();
+  else renderInsights();
+}
+
+function showView(view) {
+  currentView = view;
+  for (const name of ["today", "insights"]) {
+    find(`${name}-view`).hidden = name !== view;
+    find(`show-${name}`).setAttribute("aria-pressed", name === view);
+  }
+  render();
 }
 
 function selectDay(day) {
@@ -184,6 +201,8 @@ function selectDay(day) {
   render();
 }
 
+find("show-today").addEventListener("click", () => showView("today"));
+find("show-insights").addEventListener("click", () => showView("insights"));
 find("prev-day").addEventListener("click", () => selectDay(addDays(selectedDay, -1)));
 find("next-day").addEventListener("click", () => selectDay(addDays(selectedDay, 1)));
 find("go-today").addEventListener("click", () => selectDay(today()));
@@ -195,6 +214,7 @@ document.addEventListener("visibilitychange", () => {
   renderGreeting();
   if (lastKnownToday === today()) return;
   if (selectedDay === lastKnownToday) selectedDay = today();
+  if (insightsDay === lastKnownToday) insightsDay = today();
   lastKnownToday = today();
   render();
 });
@@ -227,4 +247,4 @@ setTheme(document.documentElement.dataset.theme);
 // ---------------------------------------------------------------
 // 7. START: wait until every script has loaded, then draw the page.
 // ---------------------------------------------------------------
-document.addEventListener("DOMContentLoaded", render);
+document.addEventListener("DOMContentLoaded", () => showView("today"));

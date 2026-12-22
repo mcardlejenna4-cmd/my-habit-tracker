@@ -18,6 +18,8 @@
   --amber: #ffc857;   --amber-strong: #996000;
   --blue: #84c5ff;    --blue-strong: #1769b5;
 
+  --heat: #a3246f;    /* the calendar when it shows all habits */
+  --on-heat: #ffffff; /* text on the calendar's strongest color */
   --ink: #1c1b2e;     /* text on colored cards, in both modes */
 }
 
@@ -35,6 +37,8 @@
   --violet-strong: var(--violet);
   --amber-strong: var(--amber);
   --blue-strong: var(--blue);
+  --heat: #ff8fcb;
+  --on-heat: #1c1b2e;
 }
 
 /* ---------------------------------------------------------------
@@ -93,11 +97,18 @@ button:disabled { opacity: 0.5; cursor: default; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-bottom: 2rem;
 }
 .site-name { font-weight: 700; }
 #theme-toggle { display: flex; align-items: center; gap: 0.5rem; }
 #theme-toggle svg { width: 1.2rem; height: 1.2rem; }
+
+/* A pair of buttons where one is always chosen */
+.switch { display: flex; padding: 0.25rem; border-radius: 999px; background: var(--line); }
+.switch button { flex: 1; min-height: 2.25rem; border-color: transparent; background: transparent; }
+.switch button[aria-pressed="true"] { background: var(--surface); }
 
 header {
   display: flex;
@@ -156,7 +167,7 @@ nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin: 1rem 0 2.5rem;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -237,28 +248,120 @@ nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 }
 
 /* ---------------------------------------------------------------
-   5. LAST 7 DAYS
+   5. INSIGHTS VIEW
    --------------------------------------------------------------- */
 .panel { padding: 1.25rem; border-radius: 1.5rem; background: var(--surface); }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 0.5rem 0.25rem; text-align: center; }
-tbody tr { border-top: 1px solid var(--line); }
-th:first-child { text-align: left; font-weight: 600; }
-thead th, thead th:first-child { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
-td { color: var(--muted); font-size: 0.925rem; font-variant-numeric: tabular-nums; }
-td.done { color: var(--habit-strong); font-size: 1.1rem; font-weight: 700; }
+.note { margin: 0.75rem 0 0; color: var(--muted); font-size: 0.875rem; }
 
-tbody .icon {
-  width: 2rem;
-  height: 2rem;
-  margin-right: 0.6rem;
-  border-radius: 0.6rem;
+.insights-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.insights-top p { margin: 0.35rem 0 0; font-size: 1.15rem; font-weight: 600; }
+
+#habit-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+#habit-filter button { display: flex; align-items: center; gap: 0.4rem; padding: 0 0.9rem; }
+#habit-filter svg { width: 1.2rem; height: 1.2rem; }
+#habit-filter button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--surface); }
+#habit-filter button.colored[aria-pressed="true"] { border-color: var(--habit); background: var(--habit); color: var(--ink); }
+
+#insights-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+#insights-content .wide { grid-column: 1 / -1; }
+#insights-content .note.wide { margin: 0; }
+
+/* Stats: takes the habit's color when one is chosen */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.stats.colored { background: var(--habit); color: var(--ink); }
+.stat-value { font-size: clamp(1.5rem, 5vw, 2.25rem); font-weight: 700; line-height: 1.2; }
+
+/* Completion bars */
+.rate-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
+.rate-bar {
+  display: grid;
+  justify-items: center;
+  padding: 0.4rem 0;
+  border-color: transparent;
+  border-radius: 1rem;
+  background: transparent;
+  line-height: 1.4;
+}
+.rate-track {
+  position: relative;
+  width: min(100%, 3.75rem);
+  height: 13rem;
+  margin-bottom: 0.5rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--line);
+}
+.rate-fill {
+  position: absolute;
+  inset: auto 0 0;
+  border-radius: 1.25rem;
   background: var(--habit);
-  color: var(--ink);
+  animation: grow 0.6s ease-out;
+}
+.rate-bar .icon { position: absolute; inset: auto 0 0.8rem; color: var(--text); }
+.rate-bar .icon.on-fill { color: var(--ink); }
+.rate-name { font-size: 0.875rem; }
+.rate-days { color: var(--muted); font-size: 0.75rem; font-weight: 400; }
+
+/* Calendar heatmap. --tone is the strongest color; the lighter levels mix
+   it with the panel's background. */
+.heatmap, .heat-key { --tone: var(--heat); }
+.heatmap.colored, .heat-key.colored { --tone: var(--habit-strong); }
+.heatmap { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3rem; }
+.weekday { color: var(--muted); font-size: 0.8rem; text-align: center; }
+.heat-day { min-height: 2.6rem; padding: 0; border-color: transparent; border-radius: 0.7rem; background: transparent; font-size: 0.9rem; }
+.level-0 { background: var(--page); }
+.level-1 { background: color-mix(in srgb, var(--tone) 15%, var(--surface)); }
+.level-2 { background: color-mix(in srgb, var(--tone) 30%, var(--surface)); }
+.level-3 { background: color-mix(in srgb, var(--tone) 45%, var(--surface)); }
+.level-4 { background: var(--tone); color: var(--on-heat); }
+.heat-day.today { border: 2px solid var(--text); }
+.heat-key { display: flex; align-items: center; gap: 0.3rem; }
+.heat-key span { width: 1.1rem; height: 1.1rem; border-radius: 0.3rem; }
+
+/* Daily amount charts */
+.chart-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: 0 0 0.75rem; font-size: 0.925rem; }
+.target-key { color: var(--muted); }
+.target-key::before {
+  content: "";
+  display: inline-block;
+  width: 1.4rem;
+  margin-right: 0.4rem;
+  border-top: 2px dashed var(--text);
   vertical-align: middle;
 }
-tbody .icon svg { width: 1.2rem; height: 1.2rem; }
+.chart { position: relative; display: flex; gap: 2px; height: 10rem; border-bottom: 1px solid var(--muted); }
+.chart-column { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: end; align-items: center; }
+.chart-column:hover { background: var(--page); }
+/* The background keeps the target line from crossing the number. */
+.chart-value { position: relative; z-index: 1; margin-bottom: 4px; padding: 0 2px; background: var(--surface); font-size: 0.75rem; line-height: 1.2; }
+.chart-bar {
+  flex: none;
+  width: min(100%, 2.5rem);
+  border-radius: 0.4rem 0.4rem 0 0;
+  background: var(--habit-strong);
+  opacity: 0.5;
+  animation: grow 0.6s ease-out;
+}
+.chart-bar.done { opacity: 1; }
+.target-line { position: absolute; inset: auto 0 auto; border-top: 2px dashed var(--text); pointer-events: none; }
+.chart-days { display: flex; gap: 2px; color: var(--muted); font-size: 0.75rem; }
+.chart-days span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; }
+.chart-days.month span { width: 0; overflow: visible; display: flex; justify-content: center; }
+@keyframes grow { from { height: 0; } }
+
+/* One habit's history */
+.history { max-height: 21rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.history li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0.25rem; border-top: 1px solid var(--line); }
+.history li:first-child { border-top: 0; }
+.history .done { color: var(--habit-strong); font-weight: 700; }
 
 /* ---------------------------------------------------------------
    6. PHONES
@@ -273,12 +376,17 @@ tbody .icon svg { width: 1.2rem; height: 1.2rem; }
   #week-strip { gap: 0; }
   .day { font-size: 0.75rem; }
   .day-date { width: 2.25rem; height: 2.25rem; }
-  th, td { padding: 0.5rem 0.1rem; }
-  td { font-size: 0.8rem; }
 
-  /* Only the icon fits here. The name stays available to screen readers. */
-  .week-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  tbody .icon { margin-right: 0; }
+  /* The view buttons get their own row, and the theme button shows only its
+     icon. Its label stays available to screen readers. */
+  .top-bar .switch { order: 1; width: 100%; }
+  #theme-toggle { padding: 0 0.75rem; }
+  #theme-toggle span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  #insights-content { grid-template-columns: minmax(0, 1fr); }
+  .rate-bars { gap: 0.25rem; }
+  .rate-name { font-size: 0.75rem; }
+  .stats { gap: 0.5rem; font-size: 0.875rem; }
 }
 
 /* ---------------------------------------------------------------

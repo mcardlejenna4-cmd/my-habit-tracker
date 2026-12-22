@@ -15,7 +15,6 @@ function renderToday() {
   renderRing();
   renderWeekStrip();
   renderCards();
-  renderWeekTable();
 }
 
 // ---------------------------------------------------------------
@@ -217,33 +216,4 @@ function celebrate() {
   }
   document.body.append(confetti);
   setTimeout(() => confetti.remove(), 1700);
-}
-
-// ---------------------------------------------------------------
-// 6. LAST 7 DAYS TABLE: the Insights view will replace this in stage 3.
-// ---------------------------------------------------------------
-function renderWeekTable() {
-  const days = [6, 5, 4, 3, 2, 1, 0].map((ago) => addDays(today(), -ago));
-  const head = make("thead");
-  const headRow = make("tr");
-  headRow.append(make("th", "", "Habit"));
-  for (const day of days) {
-    headRow.append(make("th", "", formatDay(day, { weekday: "short", day: "numeric" })));
-  }
-  head.append(headRow);
-
-  const body = make("tbody");
-  for (const habit of HABITS) {
-    const row = make("tr");
-    applyColor(row, habit);
-    const name = make("th");
-    name.append(makeIcon(habit.icon), make("span", "week-name", habit.name));
-    row.append(name);
-    for (const day of days) {
-      const done = isDone(day, habit);
-      row.append(make("td", done ? "done" : "", done ? "✓" : `${toPercent(getHabitProgress(day, habit))}%`));
-    }
-    body.append(row);
-  }
-  find("week").replaceChildren(head, body);
 }

@@ -17,44 +17,67 @@
   <main>
     <div class="top-bar">
       <span class="site-name">Daily Habits</span>
+      <div class="switch" role="group" aria-label="Choose a view">
+        <button id="show-today" type="button">Today</button>
+        <button id="show-insights" type="button">Insights</button>
+      </div>
       <!-- app.js sets this button's icon and label -->
       <button id="theme-toggle" type="button"></button>
     </div>
 
-    <header>
-      <div>
-        <h1 id="greeting"></h1>
-        <p id="day-title"></p>
-        <p id="day-summary" aria-live="polite"></p>
-      </div>
-      <!-- today.js draws the progress ring here -->
-      <div id="ring" role="img"></div>
-    </header>
-
-    <section class="panel" aria-label="Choose a day">
-      <nav aria-label="Move between days">
-        <button id="prev-day" type="button">Previous day</button>
-        <button id="next-day" type="button">Next day</button>
-        <button id="go-today" type="button">Today</button>
-      </nav>
-      <!-- today.js adds seven day buttons, Monday to Sunday -->
-      <div id="week-strip"></div>
-    </section>
-
     <p id="message" role="alert" hidden></p>
 
-    <!-- today.js fills this list with one card per habit -->
-    <ul id="habits"></ul>
+    <!-- ================= TODAY VIEW ================= -->
+    <div id="today-view">
+      <header>
+        <div>
+          <h1 id="greeting"></h1>
+          <p id="day-title"></p>
+          <p id="day-summary" aria-live="polite"></p>
+        </div>
+        <!-- today.js draws the progress ring here -->
+        <div id="ring" role="img"></div>
+      </header>
 
-    <section class="panel">
-      <h2>Last 7 days</h2>
-      <!-- today.js fills this table -->
-      <div class="table-wrap"><table id="week"></table></div>
-    </section>
+      <section class="panel" aria-label="Choose a day">
+        <nav aria-label="Move between days">
+          <button id="prev-day" type="button">Previous day</button>
+          <button id="next-day" type="button">Next day</button>
+          <button id="go-today" type="button">Today</button>
+        </nav>
+        <!-- today.js adds seven day buttons, Monday to Sunday -->
+        <div id="week-strip"></div>
+      </section>
+
+      <!-- today.js fills this list with one card per habit -->
+      <ul id="habits"></ul>
+    </div>
+
+    <!-- ================ INSIGHTS VIEW ================ -->
+    <div id="insights-view" hidden>
+      <div class="insights-top">
+        <div>
+          <h1>Insights</h1>
+          <p id="period-label" aria-live="polite"></p>
+        </div>
+        <div class="switch" role="group" aria-label="Choose a time period">
+          <button id="show-week" type="button">Week</button>
+          <button id="show-month" type="button">Month</button>
+        </div>
+      </div>
+      <nav aria-label="Move between weeks or months">
+        <button id="earlier" type="button">Earlier</button>
+        <button id="later" type="button">Later</button>
+      </nav>
+      <!-- insights.js adds a button for each habit, then the charts -->
+      <div id="habit-filter" role="group" aria-label="Choose a habit"></div>
+      <div id="insights-content"></div>
+    </div>
   </main>
 
-  <!-- app.js holds the shared parts. today.js draws the Today view. -->
+  <!-- app.js holds the shared parts. The other two draw one view each. -->
   <script src="app.js"></script>
   <script src="today.js"></script>
+  <script src="insights.js"></script>
 </body>
 </html>
