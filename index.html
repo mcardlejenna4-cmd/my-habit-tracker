@@ -73,11 +73,27 @@
       <div id="habit-filter" role="group" aria-label="Choose a habit"></div>
       <div id="insights-content"></div>
     </div>
+
+    <!-- ================== BACKUP ================== -->
+    <section id="backup" class="panel">
+      <div>
+        <h2>Back up your habits</h2>
+        <p>Your entries are saved only in this browser. Download a copy to keep them safe.</p>
+      </div>
+      <div class="backup-buttons">
+        <button id="download-backup" type="button">Download backup</button>
+        <button id="restore-backup" type="button">Restore backup</button>
+        <!-- The Restore button opens this hidden file picker -->
+        <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="backup-status" role="status"></p>
+    </section>
   </main>
 
-  <!-- app.js holds the shared parts. The other two draw one view each. -->
+  <!-- app.js holds the shared parts. The next two draw one view each. -->
   <script src="app.js"></script>
   <script src="today.js"></script>
   <script src="insights.js"></script>
+  <script src="backup.js"></script>
 </body>
 </html>

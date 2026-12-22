@@ -46,6 +46,17 @@ function loadLog() {
   }
 }
 
+// Returns true if the browser saved everything.
+function saveLog() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+    return true;
+  } catch (error) {
+    showMessage("Your browser couldn't save that. It will be lost when you close this page.");
+    return false;
+  }
+}
+
 function getAmount(day, habit) {
   return log[day]?.[habit.id] ?? 0;
 }
@@ -55,11 +66,7 @@ function setAmount(day, habit, amount) {
   const wasComplete = getDayProgress(day) === 1;
   const clean = Math.round(Math.max(0, Number(amount) || 0) * 100) / 100;
   log[day] = { ...log[day], [habit.id]: clean };
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
-  } catch (error) {
-    showMessage("Your browser couldn't save that. It will be lost when you close this page.");
-  }
+  saveLog();
   render();
   if (!wasComplete && getDayProgress(day) === 1) celebrate();
 }
